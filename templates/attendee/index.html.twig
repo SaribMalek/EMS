@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Attendees - Event Management System{% endblock %}
+
+{% block body %}
+<h1 class="mb-4"><i class="bi bi-people"></i> All Attendees</h1>
+
+{% if attendees|length > 0 %}
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Ticket Number</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Event</th>
+                    <th>Registration Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attendee in attendees %}
+                    <tr>
+                        <td><code>{{ attendee.ticketNumber }}</code></td>
+                        <td>{{ attendee.fullName }}</td>
+                        <td>{{ attendee.email }}</td>
+                        <td>
+                            <a href="{{ path('app_event_show', {'id': attendee.event.id}) }}">
+                                {{ attendee.event.title }}
+                            </a>
+                        </td>
+                        <td>{{ attendee.registrationDate|date('M d, Y') }}</td>
+                        <td>
+                            {% if attendee.status == 'confirmed' %}
+                                <span class="badge bg-success">Confirmed</span>
+                            {% elseif attendee.status == 'cancelled' %}
+                                <span class="badge bg-danger">Cancelled</span>
+                            {% elseif attendee.status == 'attended' %}
+                                <span class="badge bg-primary">Attended</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ attendee.status|capitalize }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ path('app_attendee_show', {'id': attendee.id}) }}" class="btn btn-sm btn-info">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No attendees registered yet.
+    </div>
+{% endif %}
+{% endblock %}

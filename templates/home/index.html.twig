@@ -1,0 +1,101 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Home - Event Management System{% endblock %}
+
+{% block body %}
+<div class="jumbotron bg-light p-5 rounded-3 mb-5">
+    <h1 class="display-4">Welcome to Event Management System</h1>
+    <p class="lead">Discover and register for amazing events happening around you!</p>
+    <hr class="my-4">
+    <p>Browse through our upcoming events, create your own events, and manage attendees with ease.</p>
+    <a class="btn btn-primary btn-lg" href="{{ path('app_event_index') }}" role="button">
+        <i class="bi bi-calendar-check"></i> Browse Events
+    </a>
+    <a class="btn btn-success btn-lg" href="{{ path('app_event_new') }}" role="button">
+        <i class="bi bi-plus-circle"></i> Create Event
+    </a>
+</div>
+
+<h2 class="mb-4">Upcoming Events</h2>
+
+{% if upcomingEvents|length > 0 %}
+    <div class="row">
+        {% for event in upcomingEvents %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    {% if event.imageUrl %}
+                        <img src="{{ event.imageUrl }}" class="card-img-top" alt="{{ event.title }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="bi bi-calendar-event text-white" style="font-size: 4rem;"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ event.title }}</h5>
+                        <p class="card-text text-muted small">
+                            <i class="bi bi-calendar3"></i> {{ event.startDate|date('M d, Y - H:i') }}<br>
+                            <i class="bi bi-geo-alt"></i> {{ event.location }}<br>
+                            <i class="bi bi-tag"></i> {{ event.category.name }}
+                        </p>
+                        <p class="card-text">{{ event.description|length > 100 ? event.description|slice(0, 100) ~ '...' : event.description }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-{{ event.availableSeats > 0 ? 'success' : 'danger' }}">
+                                {{ event.availableSeats }} seats left
+                            </span>
+                            {% if event.price %}
+                                <span class="text-primary fw-bold">${{ event.price }}</span>
+                            {% else %}
+                                <span class="text-success fw-bold">FREE</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ path('app_event_show', {'id': event.id}) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i> View Details
+                        </a>
+                        {% if not event.isFull %}
+                            <a href="{{ path('app_attendee_register', {'id': event.id}) }}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-person-plus"></i> Register
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No upcoming events available at the moment. Check back later!
+    </div>
+{% endif %}
+
+<div class="row mt-5">
+    <div class="col-md-4 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-calendar-event text-primary" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Easy Event Management</h5>
+                <p class="card-text">Create and manage your events with our intuitive interface.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-people text-success" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Attendee Registration</h5>
+                <p class="card-text">Allow attendees to register and manage their tickets easily.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-graph-up text-warning" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Track Performance</h5>
+                <p class="card-text">Monitor event performance and attendee statistics in real-time.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

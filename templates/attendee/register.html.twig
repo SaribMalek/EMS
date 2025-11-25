@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Register for {{ event.title }} - Event Management System{% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-md-8">
+        <h1 class="mb-4"><i class="bi bi-person-plus"></i> Register for Event</h1>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">{{ event.title }}</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    <i class="bi bi-calendar3"></i> <strong>Date:</strong> {{ event.startDate|date('F d, Y - H:i') }}<br>
+                    <i class="bi bi-geo-alt"></i> <strong>Location:</strong> {{ event.location }}<br>
+                    <i class="bi bi-people"></i> <strong>Available Seats:</strong> {{ event.availableSeats }} / {{ event.maxAttendees }}<br>
+                    <i class="bi bi-cash"></i> <strong>Price:</strong>
+                    {% if event.price %}
+                        ${{ event.price }}
+                    {% else %}
+                        FREE
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Registration Form</h5>
+            </div>
+            <div class="card-body">
+                {{ form_start(form) }}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form_row(form.firstName) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form_row(form.lastName) }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form_row(form.email) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form_row(form.phone) }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        {{ form_row(form.specialRequirements) }}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Complete Registration
+                        </button>
+                        <a href="{{ path('app_event_show', {'id': event.id}) }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Important Information</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> You will receive a confirmation email</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Your ticket number will be generated</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Bring your ticket to the event</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success"></i> You can cancel anytime before the event</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

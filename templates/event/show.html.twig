@@ -1,0 +1,166 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ event.title }} - Event Management System{% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            {% if event.imageUrl %}
+                <img src="{{ event.imageUrl }}" class="card-img-top" alt="{{ event.title }}" style="max-height: 400px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <h1 class="card-title">{{ event.title }}</h1>
+                <p class="text-muted">
+                    <span class="badge bg-{{ event.status == 'published' ? 'success' : 'secondary' }}">
+                        {{ event.status|capitalize }}
+                    </span>
+                    <span class="badge bg-info">{{ event.category.name }}</span>
+                </p>
+
+                <div class="mt-4">
+                    <h5><i class="bi bi-info-circle"></i> Description</h5>
+                    <p>{{ event.description }}</p>
+                </div>
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5><i class="bi bi-calendar3"></i> Date & Time</h5>
+                        <p>
+                            <strong>Start:</strong> {{ event.startDate|date('F d, Y - H:i') }}<br>
+                            <strong>End:</strong> {{ event.endDate|date('F d, Y - H:i') }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="bi bi-geo-alt"></i> Location</h5>
+                        <p>{{ event.location }}</p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5><i class="bi bi-people"></i> Capacity</h5>
+                        <p>
+                            {{ event.attendees|length }} / {{ event.maxAttendees }} registered<br>
+                            <strong>{{ event.availableSeats }}</strong> seats available
+                        </p>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar"
+                                 style="width: {{ (event.attendees|length / event.maxAttendees * 100) }}%">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="bi bi-cash"></i> Price</h5>
+                        <p class="h3">
+                            {% if event.price %}
+                                <span class="text-primary">${{ event.price }}</span>
+                            {% else %}
+                                <span class="text-success">FREE</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="mb-3">
+                    <h5><i class="bi bi-person-badge"></i> Organizer</h5>
+                    <p>
+                        <strong>{{ event.organizer.fullName }}</strong><br>
+                        Email: {{ event.organizer.email }}<br>
+                        {% if event.organizer.organization %}
+                            Organization: {{ event.organizer.organization }}
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {% if event.attendees|length > 0 %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-people"></i> Registered Attendees ({{ event.attendees|length }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Registration Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attendee in event.attendees %}
+                                    <tr>
+                                        <td>{{ attendee.fullName }}</td>
+                                        <td>{{ attendee.email }}</td>
+                                        <td>{{ attendee.registrationDate|date('M d, Y') }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ attendee.status == 'confirmed' ? 'success' : 'secondary' }}">
+                                                {{ attendee.status|capitalize }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Actions</h5>
+                {% if not event.isFull and event.status == 'published' %}
+                    <a href="{{ path('app_attendee_register', {'id': event.id}) }}" class="btn btn-success btn-block mb-2 w-100">
+                        <i class="bi bi-person-plus"></i> Register for Event
+                    </a>
+                {% elseif event.isFull %}
+                    <button class="btn btn-danger btn-block mb-2 w-100" disabled>
+                        <i class="bi bi-x-circle"></i> Event Full
+                    </button>
+                {% endif %}
+
+                <a href="{{ path('app_event_edit', {'id': event.id}) }}" class="btn btn-warning btn-block mb-2 w-100">
+                    <i class="bi bi-pencil"></i> Edit Event
+                </a>
+
+                <form method="post" action="{{ path('app_event_delete', {'id': event.id}) }}" onsubmit="return confirm('Are you sure you want to delete this event?');" class="d-inline w-100">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ event.id) }}">
+                    <button class="btn btn-danger btn-block w-100">
+                        <i class="bi bi-trash"></i> Delete Event
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Event Info</h5>
+                <p class="small text-muted">
+                    <strong>Created:</strong> {{ event.createdAt|date('M d, Y') }}<br>
+                    <strong>Updated:</strong> {{ event.updatedAt|date('M d, Y') }}<br>
+                    <strong>ID:</strong> #{{ event.id }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{{ path('app_event_index') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Events
+    </a>
+</div>
+{% endblock %}

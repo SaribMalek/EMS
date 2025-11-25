@@ -1,0 +1,30 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Attendee - Admin Panel{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ attendee.fullName }}</h1>
+    <a href="{{ path('admin_attendee_index') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to List
+    </a>
+</div>
+
+{{ include('attendee/show.html.twig') }}
+
+<div class="mt-3">
+    <h5>Update Status:</h5>
+    <form method="post" action="{{ path('admin_attendee_status', {'id': attendee.id, 'status': 'confirmed'}) }}" class="d-inline">
+        <input type="hidden" name="_token" value="{{ csrf_token('status' ~ attendee.id) }}">
+        <button class="btn btn-success">Confirm</button>
+    </form>
+    <form method="post" action="{{ path('admin_attendee_status', {'id': attendee.id, 'status': 'attended'}) }}" class="d-inline">
+        <input type="hidden" name="_token" value="{{ csrf_token('status' ~ attendee.id) }}">
+        <button class="btn btn-primary">Mark as Attended</button>
+    </form>
+    <form method="post" action="{{ path('admin_attendee_delete', {'id': attendee.id}) }}" class="d-inline" onsubmit="return confirm('Are you sure?');">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ attendee.id) }}">
+        <button class="btn btn-danger">Delete</button>
+    </form>
+</div>
+{% endblock %}

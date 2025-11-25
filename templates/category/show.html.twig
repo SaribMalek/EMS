@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ category.name }} - Event Management System{% endblock %}
+
+{% block body %}
+<div class="mb-4">
+    <h1><i class="bi bi-tag-fill text-primary"></i> {{ category.name }}</h1>
+    {% if category.description %}
+        <p class="lead text-muted">{{ category.description }}</p>
+    {% endif %}
+    <p class="small">
+        <strong>Slug:</strong> <code>{{ category.slug }}</code>
+    </p>
+</div>
+
+<div class="mb-4">
+    <a href="{{ path('app_category_edit', {'id': category.id}) }}" class="btn btn-warning">
+        <i class="bi bi-pencil"></i> Edit Category
+    </a>
+    <form method="post" action="{{ path('app_category_delete', {'id': category.id}) }}" class="d-inline" onsubmit="return confirm('Are you sure?');">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ category.id) }}">
+        <button class="btn btn-danger">
+            <i class="bi bi-trash"></i> Delete
+        </button>
+    </form>
+    <a href="{{ path('app_category_index') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<h3 class="mb-3">Events in this Category ({{ category.events|length }})</h3>
+
+{% if category.events|length > 0 %}
+    <div class="row">
+        {% for event in category.events %}
+            <div class="col-md-6 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ event.title }}</h5>
+                        <p class="card-text text-muted small">
+                            <i class="bi bi-calendar3"></i> {{ event.startDate|date('M d, Y - H:i') }}<br>
+                            <i class="bi bi-geo-alt"></i> {{ event.location }}
+                        </p>
+                        <a href="{{ path('app_event_show', {'id': event.id}) }}" class="btn btn-sm btn-primary">
+                            View Event
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No events in this category yet.
+    </div>
+{% endif %}
+{% endblock %}

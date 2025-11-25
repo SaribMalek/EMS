@@ -1,0 +1,158 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Dashboard - Admin Panel{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-speedometer2"></i> Dashboard</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-uppercase mb-0">Total Events</h6>
+                        <h2 class="mb-0">{{ stats.total_events }}</h2>
+                    </div>
+                    <div>
+                        <i class="bi bi-calendar-event" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0">
+                <a href="{{ path('admin_event_index') }}" class="text-white text-decoration-none">
+                    View all <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-uppercase mb-0">Published</h6>
+                        <h2 class="mb-0">{{ stats.published_events }}</h2>
+                    </div>
+                    <div>
+                        <i class="bi bi-check-circle" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0">
+                <small>Active events</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-uppercase mb-0">Categories</h6>
+                        <h2 class="mb-0">{{ stats.total_categories }}</h2>
+                    </div>
+                    <div>
+                        <i class="bi bi-tag" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0">
+                <a href="{{ path('admin_category_index') }}" class="text-white text-decoration-none">
+                    Manage <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-uppercase mb-0">Attendees</h6>
+                        <h2 class="mb-0">{{ stats.total_attendees }}</h2>
+                    </div>
+                    <div>
+                        <i class="bi bi-people" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0">
+                <a href="{{ path('admin_attendee_index') }}" class="text-white text-decoration-none">
+                    View all <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Upcoming Events</h5>
+            </div>
+            <div class="card-body">
+                {% if stats.upcoming_events|length > 0 %}
+                    <div class="list-group list-group-flush">
+                        {% for event in stats.upcoming_events %}
+                            <a href="{{ path('admin_event_show', {'id': event.id}) }}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ event.title }}</h6>
+                                    <small>{{ event.startDate|date('M d') }}</small>
+                                </div>
+                                <p class="mb-1 small text-muted">
+                                    <i class="bi bi-geo-alt"></i> {{ event.location }}
+                                </p>
+                                <small class="text-muted">{{ event.attendees|length }}/{{ event.maxAttendees }} attendees</small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No upcoming events</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ path('admin_event_new') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Create New Event
+                    </a>
+                    <a href="{{ path('admin_category_new') }}" class="btn btn-info">
+                        <i class="bi bi-plus-circle"></i> Create New Category
+                    </a>
+                    <a href="{{ path('admin_event_index') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-list"></i> View All Events
+                    </a>
+                    <a href="{{ path('admin_attendee_index') }}" class="btn btn-outline-warning">
+                        <i class="bi bi-people"></i> View All Attendees
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> System Info</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Total Users:</strong> {{ stats.total_users }}</p>
+                <p class="mb-1"><strong>Logged in as:</strong> {{ app.user.email }}</p>
+                <p class="mb-0"><strong>Role:</strong> <span class="badge bg-danger">ADMIN</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Events - Admin Panel{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-calendar-event"></i> Events Management</h1>
+    <a href="{{ path('admin_event_new') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Create New Event
+    </a>
+</div>
+
+{% if events|length > 0 %}
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Start Date</th>
+                    <th>Attendees</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                    <tr>
+                        <td>{{ event.id }}</td>
+                        <td>{{ event.title }}</td>
+                        <td><span class="badge bg-info">{{ event.category.name }}</span></td>
+                        <td>{{ event.startDate|date('M d, Y') }}</td>
+                        <td>{{ event.attendees|length }}/{{ event.maxAttendees }}</td>
+                        <td>
+                            <span class="badge bg-{{ event.status == 'published' ? 'success' : 'secondary' }}">
+                                {{ event.status|capitalize }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ path('admin_event_show', {'id': event.id}) }}" class="btn btn-sm btn-info" title="View">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('admin_event_edit', {'id': event.id}) }}" class="btn btn-sm btn-warning" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No events found. <a href="{{ path('admin_event_new') }}">Create your first event</a>!
+    </div>
+{% endif %}
+{% endblock %}

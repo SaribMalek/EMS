@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Category - Event Management System{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h1 class="mb-4"><i class="bi bi-plus-circle"></i> Create New Category</h1>
+        <div class="card">
+            <div class="card-body">
+                {{ include('category/_form.html.twig', {'button_label': 'Create Category'}) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
